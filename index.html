@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tapak Rimba · Camping Gear Rental Bogor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ---------- design tokens ---------- */
+  :root {
+    --forest: #1F2E25; --moss: #3A5444; --sand: #F4EFE6; --sunset: #E2804C;
+    --card: #FFFDF9; --line: #DDD4C5; --muted: #5E6A61; --soft: #EDE6DA; --rust: #B4491A;
+    --ok: #2F6E40; --ok-bg: #E3EEDF; --warn: #9A4A12; --warn-bg: #FBE7D3; --err: #B3261E; --err-bg: #F9E1DE;
+    --lv0: #2F6E40; --lv1: #8A640B; --lv2: #B4491A; --lv3: #8E2F1F;
+    --radius: 18px; --tabbar: 64px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Source Sans 3", Arial, sans-serif; font-size: 16px; line-height: 1.45;
+         color: var(--forest); background: var(--sand); padding-bottom: calc(var(--tabbar) + 16px); }
+  h1, h2, h3, .brand { font-family: "Trebuchet MS", Arial, sans-serif; line-height: 1.2; }
+  h1 { font-size: 28px; } h2 { font-size: 20px; } h3 { font-size: 17px; }
+  button, input { font: inherit; color: inherit; }
+  a { color: var(--rust); }
+  .muted { color: var(--muted); font-size: 14px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px 18px; }
+
+  /* ---------- header + navigation ---------- */
+  header { position: sticky; top: 0; z-index: 10; background: var(--sand); border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; padding-bottom: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 18px; text-decoration: none; color: var(--forest); }
+  .logo { width: 34px; height: 34px; border-radius: 9px; background: var(--moss); color: #fff; position: relative;
+          display: grid; place-items: center; font-weight: bold; font-size: 19px; }
+  .logo::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--sunset); right: 5px; bottom: 5px; }
+  nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; height: var(--tabbar); background: var(--card);
+             border-top: 1px solid var(--line); display: flex; z-index: 20; }
+  nav.tabs a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+               text-decoration: none; color: var(--muted); font-size: 12px; font-weight: 600; min-height: 44px; white-space: nowrap; }
+  nav.tabs a svg { width: 22px; height: 22px; }
+  nav.tabs a.active { color: var(--rust); }
+  @media (min-width: 900px) {
+    body { padding-bottom: 32px; }
+    nav.tabs { position: static; height: auto; border: 0; background: none; gap: 6px; }
+    nav.tabs a { flex-direction: row; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 15px; }
+    nav.tabs a svg { width: 18px; height: 18px; }
+    nav.tabs a.active { background: var(--forest); color: #fff; }
+  }
+
+  /* ---------- shared components ---------- */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px;
+          box-shadow: 0 1px 2px rgba(31,46,37,.05); }
+  .stack > * + * { margin-top: 14px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 26px; border: 0;
+         border-radius: 999px; background: var(--sunset); color: var(--forest); font-weight: 700; font-size: 16px; cursor: pointer; }
+  .btn.block { width: 100%; }
+  @media (min-width: 900px) { .btn.block { width: auto; min-width: 280px; display: flex; margin: 0 auto; } }
+  .btn:focus-visible, .chip:focus-visible, .link:focus-visible, nav.tabs a:focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; }
+  .link { background: none; border: 0; color: var(--rust); font-weight: 700; cursor: pointer; padding: 10px 0; min-height: 44px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .chip { flex: none; height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
+          cursor: pointer; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .chip[aria-pressed="true"] { background: var(--moss); border-color: var(--moss); color: #fff; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .segmented { display: flex; background: var(--soft); border-radius: 999px; padding: 4px; }
+  .segmented button { flex: 1; height: 40px; border: 0; border-radius: 999px; background: none; font-weight: 700; cursor: pointer; }
+  .segmented button[aria-pressed="true"] { background: var(--forest); color: #fff; }
+  .search { width: 100%; height: 46px; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 18px; background: #fff; }
+  .search:focus { outline: none; border-color: var(--moss); }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .badge.rec { background: var(--warn-bg); color: var(--warn); }
+  .stars { color: var(--sunset); letter-spacing: 2px; }
+  .notice { border-radius: 14px; padding: 12px 14px; font-size: 15px; }
+  .notice.err { background: var(--err-bg); color: var(--err); }
+
+  /* difficulty marker: 4 bars like trail blazes */
+  .marker { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+  .marker .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+  .marker .bars i { width: 4px; border-radius: 1px; background: var(--line); }
+  .marker .bars i:nth-child(1) { height: 5px; } .marker .bars i:nth-child(2) { height: 8px; }
+  .marker .bars i:nth-child(3) { height: 11px; } .marker .bars i:nth-child(4) { height: 14px; }
+
+  /* skeleton loading */
+  .skel { background: linear-gradient(90deg, var(--soft) 25%, #F7F2EA 50%, var(--soft) 75%); background-size: 200% 100%;
+          animation: shimmer 1.2s infinite; border-radius: 12px; }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+  /* ---------- home ---------- */
+  .hero { background: var(--forest); color: #fff; border-radius: 22px; padding: 26px 22px 84px; position: relative; overflow: hidden; }
+  .hero > *:not(svg) { position: relative; z-index: 1; }
+  @media (min-width: 900px) { .hero { padding-bottom: 26px; } }
+  .hero h1 { font-size: 30px; max-width: 14ch; }
+  .hero p { color: #D6DDD3; margin-top: 8px; max-width: 40ch; }
+  .hero svg { position: absolute; right: -10px; bottom: -6px; width: 220px; opacity: .9; }
+  .steps { list-style: none; counter-reset: s; }
+  .steps li { counter-increment: s; display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; }
+  .steps li::before { content: counter(s); flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--moss);
+                      color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+  .review + .review { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  .home-grid { display: grid; gap: 14px; }
+  @media (min-width: 900px) { .home-grid { grid-template-columns: 1.2fr 1fr; align-items: start; } }
+
+  /* ---------- packs ---------- */
+  .mountain { margin-top: 22px; }
+  .mountain-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .pack-grid { display: grid; gap: 12px; }
+  @media (min-width: 640px) { .pack-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1000px) { .pack-grid { grid-template-columns: repeat(3, 1fr); } }
+  .pack.rec { border: 2px solid var(--sunset); }
+  .pack .price { font-weight: 700; font-size: 18px; white-space: nowrap; }
+  .pack ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+  .pack li { background: var(--soft); border-radius: 8px; padding: 3px 8px; font-size: 13px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .gear-row { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .gear-row:last-child { border-bottom: 0; }
+  .empty { text-align: center; padding: 30px 16px; }
+  .placeholder { text-align: center; padding: 48px 20px; }
+  /* ---------- booking wizard (NEW in 3.2) ---------- */
+  .progress { display: flex; gap: 4px; }
+  .progress i { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+  .progress i.on { background: var(--moss); }
+  .step-label { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .step-label b { color: var(--forest); }
+  .pick-grid { display: grid; gap: 10px; }
+  @media (min-width: 640px) { .pick-grid { grid-template-columns: repeat(2, 1fr); } }
+  .pick { text-align: left; width: 100%; cursor: pointer; display: block; font: inherit; color: inherit; }
+  .pick[aria-pressed="true"] { border: 2px solid var(--moss); box-shadow: 0 0 0 3px rgba(58,84,68,.15); }
+  .pick:focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; }
+  .stepper { display: inline-flex; align-items: center; gap: 10px; }
+  .stepper button { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--forest); background: var(--card);
+                    font-weight: 700; font-size: 18px; cursor: pointer; line-height: 1; }
+  .stepper button:disabled { opacity: .35; cursor: not-allowed; }
+  .stepper b { min-width: 18px; text-align: center; }
+  .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .cal-head button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-size: 18px; }
+  .cal-head button:disabled { opacity: .3; cursor: not-allowed; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal .dow { font-size: 12px; color: var(--muted); padding: 4px 0; }
+  .cal button { height: 42px; border-radius: 10px; border: 0; background: none; cursor: pointer; font-weight: 600; }
+  .cal button:disabled { color: #C2BAAB; cursor: not-allowed; }
+  .cal button.in { background: #F7D3BC; }
+  .cal button.edge { background: var(--sunset); color: var(--forest); }
+  .cal button:focus-visible { outline: 3px solid var(--moss); }
+  .notice.ok { background: var(--ok-bg); color: var(--ok); }
+  .notice.warn { background: var(--warn-bg); color: var(--warn); }
+  .field label { display: block; font-weight: 700; margin-bottom: 6px; }
+  .field input[type=text], .field input[type=tel] { width: 100%; height: 48px; border: 1.5px solid var(--line); border-radius: 12px;
+                    padding: 0 14px; background: #fff; }
+  .field input:focus { outline: none; border-color: var(--moss); }
+  .field input[aria-invalid="true"] { border-color: var(--err); }
+  .field .err-text { color: var(--err); font-size: 14px; margin-top: 4px; min-height: 1em; }
+  .check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .check input { width: 22px; height: 22px; margin-top: 1px; accent-color: var(--moss); flex: none; }
+  .sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+  .sum-row.total { border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 10px; font-weight: 700; font-size: 18px; }
+  .bk-bar { position: fixed; left: 0; right: 0; bottom: var(--tabbar); z-index: 15; background: var(--card);
+            border-top: 1px solid var(--line); box-shadow: 0 -4px 12px rgba(31,46,37,.06); }
+  .bk-bar .wrap { display: flex; align-items: center; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+  .bk-bar .total { flex: 1; min-width: 0; }
+  .bk-bar .btn:disabled { background: var(--soft); color: #9A9384; cursor: not-allowed; }
+  #tab-book { padding-bottom: 90px; }
+  @media (min-width: 900px) { .bk-bar { bottom: 0; } #tab-book { padding-bottom: 100px; } }
+  a.btn { text-decoration: none; }
+  .countdown { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--warn); }
+  .ghost { height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--forest); background: none; font-weight: 700; cursor: pointer; }
+  .spinner { width: 18px; height: 18px; border: 3px solid rgba(31,46,37,.25); border-top-color: var(--forest); border-radius: 50%;
+             animation: spin .8s linear infinite; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* ---------- My Trips (NEW in 3.3) ---------- */
+  #tab-trips > .stack { max-width: 720px; margin: 0 auto; }   /* readable width on laptops */
+  .check-form { display: flex; gap: 10px; }
+  .check-form input { flex: 1; min-width: 0; height: 48px; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 18px; background: #fff; }
+  .check-form input:focus { outline: none; border-color: var(--moss); }
+  .loyalty { background: var(--forest); color: #fff; border-color: var(--forest); }
+  .loyalty .muted { color: #C9D2C8; }
+  .stamps { display: flex; gap: 10px; margin: 12px 0 8px; }
+  .stamps i { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #7E9585; display: grid; place-items: center; font-style: normal; font-size: 16px; }
+  .stamps i.on { background: var(--sunset); border-color: var(--sunset); color: var(--forest); }
+  .trip-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .status { flex: none; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+  .st-Pending { background: var(--warn-bg); color: var(--warn); }
+  .st-Paid { background: var(--ok-bg); color: var(--ok); }
+  .st-PickedUp { background: #DDE8F3; color: #1F4E79; }
+  .st-Returned { background: var(--forest); color: #fff; }
+  .st-Cancelled, .st-Expired { background: #E6E2DA; color: var(--muted); }
+  .review-form { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+  .star-row { display: flex; gap: 4px; }
+  .star-row button { width: 44px; height: 44px; border: 0; background: none; font-size: 30px; line-height: 1; cursor: pointer; color: var(--line); }
+  .star-row button.on { color: var(--sunset); }
+  .star-row button:focus-visible { outline: 3px solid var(--moss); border-radius: 8px; }
+  .review-form textarea { width: 100%; min-height: 80px; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px;
+                          font: inherit; resize: vertical; background: #fff; }
+  .review-form textarea:focus { outline: none; border-color: var(--moss); }
+  /* ---------- Admin panel (NEW in 4.1) ---------- */
+  .site-foot { text-align: center; padding-top: 0; }
+  .site-foot a { color: var(--muted); font-size: 13px; }
+  .admin-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .pin-card { max-width: 380px; margin: 24px auto; text-align: center; }
+  .pin-card input { width: 100%; height: 52px; border: 1.5px solid var(--line); border-radius: 12px; text-align: center;
+                    font-size: 24px; letter-spacing: 10px; background: #fff; margin: 12px 0; }
+  .pin-card input:focus { outline: none; border-color: var(--moss); }
+  .adm-list { display: grid; gap: 10px; }
+  @media (min-width: 900px) { .adm-list { grid-template-columns: repeat(2, 1fr); } }
+  .adm-card .meta { font-size: 14px; color: var(--muted); }
+  .adm-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin-top: 10px; }
+  .adm-actions .links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .adm-actions .link { padding: 6px 0; min-height: 36px; font-size: 14px; }
+  .link.danger { color: var(--err); }
+  .btn.sm { height: 40px; padding: 0 18px; font-size: 14px; }
+  .filters { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+  .filters input, .filters select { width: 100%; height: 44px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 12px; background: #fff; font: inherit; }
+  .filters .full { grid-column: 1 / -1; }
+  @media (min-width: 900px) { .filters { grid-template-columns: 2fr 1fr 1fr 1fr; } .filters .full { grid-column: auto; } }
+  .inline-box { background: var(--soft); border-radius: 12px; padding: 12px; margin-top: 10px; }
+  .inline-box input { width: 140px; height: 40px; border: 1.5px solid var(--line); border-radius: 10px; padding: 0 10px; background: #fff; font: inherit; }
+  .count { background: var(--soft); border-radius: 999px; padding: 1px 9px; font-size: 13px; margin-left: 6px; }
+  /* ---------- Reports (NEW in 4.2) ---------- */
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (min-width: 900px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+  .kpi { background: var(--forest); color: #fff; border-radius: 16px; padding: 14px; }
+  .kpi b { display: block; font-size: 22px; font-family: "Trebuchet MS", Arial, sans-serif; }
+  .kpi span { font-size: 13px; color: #C9D2C8; }
+  .chart-box { position: relative; height: 240px; }
+  .report-grid { display: grid; gap: 14px; }
+  @media (min-width: 900px) { .report-grid { grid-template-columns: 3fr 2fr; } }
+  .month-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+  .month-row input { height: 44px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 12px; background: #fff; font: inherit; }
+  .mini-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .mini-table td { padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .mini-table td:last-child { text-align: right; font-weight: 700; }
+  .status-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>   <!-- NEW in 4.2: charts -->
+</head>
+
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="Tapak Rimba home"><span class="logo" aria-hidden="true">T</span>Tapak Rimba</a>
+    <nav class="tabs" aria-label="Main">
+      <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+      <a href="#packs" data-tab="packs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-12 4 7 3-4 5 9z"/></svg>Packs</a>
+      <a href="#book" data-tab="book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>Book</a>
+      <a href="#trips" data-tab="trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>My Trips</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="tab-home" hidden></section>
+  <section id="tab-packs" hidden></section>
+  <section id="tab-book" hidden></section>
+  <section id="tab-trips" hidden></section>
+  <section id="tab-admin" hidden></section>   <!-- NEW in 4.1 -->
+</main>
+<footer class="wrap site-foot" id="site-foot"><a href="#admin">Admin</a></footer>   <!-- NEW in 4.1: hidden admin entrance -->
+
+<script>
+/* ===================== API ===================== */
+const API_URL = "https://script.google.com/macros/s/AKfycbyK1S5KpvDBB2gBaxP48pRap61UWtZJNWkeXrSV1h_bq2eZIxJFo444HkOF4DmkqebiBQ/exec";
+
+async function apiGet(action, params = {}) {
+  const qs = new URLSearchParams({ action, ...params });
+  const res = await fetch(`${API_URL}?${qs}`);
+  return res.json();
+}
+
+async function apiPost(action, data = {}) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" }, // not application/json
+    body: JSON.stringify({ action, data })
+  });
+  return res.json();
+}
+
+/* ===================== state ===================== */
+const LEVELS = ["Beginner", "Intermediate", "Advanced", "Professional"];
+const state = {
+  loading: true,
+  error: null,
+  settings: null, mountains: [], packs: [], gear: [], reviews: null,
+  packsView: "packs",      // "packs" or "items"
+  levelFilter: "All",
+  search: "",
+  selection: null          // { mountain_id, pack_id } chosen on the Packs tab
+};
+
+/* ===================== helpers ===================== */
+// "Rp90.000" (Intl adds a space after Rp, we remove it)
+function formatRupiah(n) {
+  return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 })
+    .format(Number(n) || 0).replace(/\s/g, "");
+}
+
+// escape text from the Sheet before putting it in HTML
+function esc(text) {
+  return String(text ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// 4-bar difficulty marker, always with the level name as text
+function marker(level) {
+  const i = Math.max(0, LEVELS.indexOf(level));
+  const color = `var(--lv${i})`;
+  const bars = [0, 1, 2, 3].map(b => `<i style="${b <= i ? "background:" + color : ""}"></i>`).join("");
+  return `<span class="marker" style="color:${color}"><span class="bars" aria-hidden="true">${bars}</span>${esc(level)}</span>`;
+}
+
+function stars(n) {
+  const r = Math.round(n);
+  return `<span class="stars" aria-label="${n} out of 5 stars">${"★".repeat(r)}${"☆".repeat(5 - r)}</span>`;
+}
+
+// keep the pack choice if the page reloads (storage can be blocked, so try/catch)
+function saveSelection(sel) {
+  state.selection = sel;
+  try { sessionStorage.setItem("tr-selection", JSON.stringify(sel)); } catch (e) {}
+}
+function loadSelection() {
+  try { state.selection = JSON.parse(sessionStorage.getItem("tr-selection")) || null; } catch (e) {}
+}
+
+/* ===================== data loading ===================== */
+// loads the 5 GET endpoints once and keeps them in state
+async function loadData() {
+  state.loading = true; state.error = null; render();
+  try {
+    const [settings, mountains, packs, gear, reviews] = await Promise.all(
+      ["getSettings", "getMountains", "getPacks", "getGear", "getLatestReviews"].map(a => apiGet(a))
+    );
+    const failed = [settings, mountains, packs, gear, reviews].find(r => !r.ok);
+    if (failed) throw new Error(failed.message);
+    state.settings = settings.data; state.mountains = mountains.data; state.packs = packs.data;
+    state.gear = gear.data; state.reviews = reviews.data;
+  } catch (err) {
+    state.error = "We couldn't load the shop data. Check your internet connection and try again.";
+    console.warn("Load failed:", err);
+  }
+  state.loading = false;
+  render();
+}
+
+/* ===================== routing ===================== */
+const TABS = ["home", "packs", "book", "trips", "admin"];   // CHANGED in 4.1: "admin" (not in the tab bar)
+function currentTab() {
+  const t = location.hash.replace("#", "");
+  return TABS.includes(t) ? t : "home";
+}
+function go(tab) { location.hash = tab; }
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+
+/* ===================== rendering ===================== */
+function render() {
+  const tab = currentTab();
+  document.querySelectorAll("nav.tabs a").forEach(a => {
+    const on = a.dataset.tab === tab;
+    a.classList.toggle("active", on);
+    if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  TABS.forEach(t => { document.getElementById("tab-" + t).hidden = t !== tab; });
+  const el = document.getElementById("tab-" + tab);
+  if (state.error && tab !== "trips" && tab !== "admin") { el.innerHTML = errorBox(); return; }   // CHANGED in 4.1
+  if (tab === "home") el.innerHTML = state.loading ? skeletonHome() : renderHome();
+  if (tab === "packs") el.innerHTML = state.loading ? skeletonCards() : renderPacks();
+  if (tab === "book") el.innerHTML = state.loading ? skeletonCards() : renderBook();
+  if (tab === "trips") el.innerHTML = renderTrips();
+  if (tab === "admin") { el.innerHTML = renderAdmin(); drawReportCharts(); }       // CHANGED in 4.2: charts after the HTML
+  document.getElementById("site-foot").hidden = tab !== "home";                      // NEW in 4.1
+}
+
+function errorBox() {
+  return `<div class="card empty stack" role="alert">
+    <h2>Something went wrong</h2>
+    <p class="muted">${esc(state.error)}</p>
+    <div><button class="btn" data-action="retry">Try again</button></div>
+  </div>`;
+}
+
+function skeletonHome() {
+  return `<div class="stack" aria-busy="true" aria-label="Loading">
+    <div class="skel" style="height:190px;border-radius:22px"></div>
+    <div class="skel" style="height:130px"></div>
+    <div class="skel" style="height:160px"></div></div>`;
+}
+function skeletonCards() {
+  return `<div class="stack" aria-busy="true" aria-label="Loading">
+    <div class="skel" style="height:46px;border-radius:999px"></div>
+    <div class="skel" style="height:40px;width:70%;border-radius:999px"></div>
+    <div class="pack-grid">${'<div class="skel" style="height:150px"></div>'.repeat(4)}</div></div>`;
+}
+
+/* ---------- Home ---------- */
+function renderHome() {
+  const s = state.settings, r = state.reviews;
+  const reviews = r.latest.length
+    ? r.latest.map(x => `<div class="review">${stars(x.rating)}
+        <p>“${esc(x.comment)}”</p><p class="muted">${esc(x.name)} · ${esc(x.mountain)}</p></div>`).join("")
+    : `<p class="muted">No reviews yet.</p>`;
+  return `<div class="stack">
+    <div class="hero">
+      <h1>Go further, carry less.</h1>
+      <p>Camping gear for the mountains around Bogor. Check live stock, book in minutes, no ID card needed.</p>
+      <p style="margin-top:12px">${stars(r.average)} <b style="color:#fff">${r.average.toFixed(1)}</b> · ${r.count} reviews</p>
+      <svg viewBox="0 0 220 90" aria-hidden="true"><path d="M0 90 L60 30 L95 62 L140 14 L220 90 Z" fill="#3A5444"/><circle cx="185" cy="26" r="12" fill="#E2804C"/></svg>
+    </div>
+    <div class="home-grid">
+      <div class="stack">
+        <div class="card"><h2>How it works</h2>
+          <ol class="steps" style="margin-top:8px">
+            <li><div><b>Pick a mountain and a pack</b><div class="muted">Each mountain shows the gear that suits its trail.</div></div></li>
+            <li><div><b>Choose dates and transfer once</b><div class="muted">Rental + ${formatRupiah(s.deposit)} deposit, refunded after you return the gear.</div></div></li>
+            <li><div><b>Pick up at the shop and go hike</b><div class="muted">Show your booking code at the counter.</div></div></li>
+          </ol></div>
+        <div class="card"><h2>Pickup and return</h2>
+          <p style="margin-top:6px">Pickup at <b>${s.pickup_times.map(esc).join(", ")}</b></p>
+          <p>Return by <b>${esc(s.return_time)}</b> on your last day</p>
+          <p class="muted">Jl. Raya Tajur No. 21, Bogor</p></div>
+      </div>
+      <div class="card"><div class="row"><h2>Latest reviews</h2><span class="muted">${r.average.toFixed(1)} / 5</span></div>
+        <div style="margin-top:10px">${reviews}</div></div>
+    </div>
+    <button class="btn block" data-action="book-now">Book now</button>
+  </div>`;
+}
+
+/* ---------- Packs ---------- */
+function packsForMountain(m) {
+  // High Mountain Pack (min_level Advanced) only for Advanced and Professional mountains
+  return state.packs.filter(p => LEVELS.indexOf(m.level) >= LEVELS.indexOf(p.min_level))
+    .sort((a, b) => (b.pack_id === m.recommended_pack) - (a.pack_id === m.recommended_pack));
+}
+
+function renderPacks() {
+  const toggle = `<div class="segmented" role="group" aria-label="Show">
+      <button data-action="view" data-value="packs" aria-pressed="${state.packsView === "packs"}">Packs</button>
+      <button data-action="view" data-value="items" aria-pressed="${state.packsView === "items"}">Single items</button></div>`;
+  return `<div class="stack"><h1>Packs &amp; gear</h1>${toggle}
+    ${state.packsView === "packs" ? renderPackList() : renderGearList()}</div>`;
+}
+
+function renderPackList() {
+  const chips = ["All", ...LEVELS].map((l, i) => `<button class="chip" data-action="level" data-value="${l}" aria-pressed="${state.levelFilter === l}">
+      ${l === "All" ? "" : `<span class="dot" style="background:var(--lv${i - 1})"></span>`}${l}</button>`).join("");
+  const q = state.search.trim().toLowerCase();
+  const mountains = state.mountains.filter(m =>
+    (state.levelFilter === "All" || m.level === state.levelFilter) && m.name.toLowerCase().includes(q));
+  const list = mountains.length ? mountains.map(m => `
+    <section class="mountain" aria-label="${esc(m.name)}">
+      <div class="mountain-head">
+        <div><h2>${esc(m.name)}</h2>
+          <p class="muted">${m.elevation_m.toLocaleString("en-US")} m · ${esc(m.area)} · climb ${esc(m.climb_time)}</p></div>
+        ${marker(m.level)}
+      </div>
+      <div class="pack-grid">${packsForMountain(m).map(p => packCard(p, m)).join("")}</div>
+    </section>`).join("")
+    : `<div class="card empty"><h3>No mountains found</h3><p class="muted">Try another name or difficulty.</p></div>`;
+  return `<input class="search" type="search" placeholder="Search mountains around Bogor" aria-label="Search mountains"
+      value="${esc(state.search)}" data-action="search">
+    <div class="chips" role="group" aria-label="Difficulty">${chips}</div>
+    <div id="mountain-list">${list}</div>`;
+}
+
+function packCard(p, m) {
+  const rec = p.pack_id === m.recommended_pack;
+  return `<article class="card pack${rec ? " rec" : ""}">
+    ${rec ? `<span class="badge rec">★ Recommended for this trail</span>` : ""}
+    <div class="row" style="margin-top:${rec ? 8 : 0}px"><h3>${esc(p.name)}</h3>
+      <span class="price">${formatRupiah(p.price_per_night)}</span></div>
+    <div class="row muted"><span>For ${p.people} people</span><span>per night</span></div>
+    <ul>${p.items.map(i => `<li>${i.qty > 1 ? i.qty + " × " : ""}${esc(i.name)}</li>`).join("")}</ul>
+    <div style="text-align:right"><button class="link" data-action="choose" data-mountain="${m.mountain_id}" data-pack="${p.pack_id}"
+      aria-label="Choose ${esc(p.name)} for ${esc(m.name)}">Choose →</button></div>
+  </article>`;
+}
+
+function renderGearList() {
+  const cats = [...new Set(state.gear.map(g => g.category))];
+  return cats.map(c => `<div class="card"><h3>${esc(c)}</h3>
+    ${state.gear.filter(g => g.category === c).map(g => `<div class="row gear-row">
+      <div><b>${esc(g.name)}</b><div class="muted">${g.stock} in stock</div></div>
+      <div style="text-align:right"><b>${formatRupiah(g.price_per_night)}</b><div class="muted">per night</div></div></div>`).join("")}
+    </div>`).join("") +
+    `<p class="muted">Live stock for your dates is checked when you book.</p>`;
+}
+
+/* ---------- Book: 5-step wizard (NEW in 3.2, replaces renderBookPlaceholder) ---------- */
+const STEP_NAMES = ["Mountain", "Pack", "Dates", "You", "Confirm"];
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// everything the renter chooses in the wizard
+const bk = newBooking();
+function newBooking() {
+  return { step: 1, mountain_id: null, pack_id: null, singleOnly: false, extras: {}, start: null, end: null,
+    pickup_time: null, month: null, dateMsg: "", avail: null, availLoading: false, availError: "",
+    name: "", wa: "", hikers: 2, touched: {}, agree: false, sending: false, error: "", result: null };
+}
+function resetBooking(sel) {
+  Object.assign(bk, newBooking());
+  if (sel) { bk.mountain_id = sel.mountain_id; bk.pack_id = sel.pack_id; }
+}
+
+/* date helpers on 'yyyy-mm-dd' text (UTC, so time zones never shift the day) */
+const addDays = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const nightsBetween = (a, b) => Math.round((new Date(b + "T00:00:00Z") - new Date(a + "T00:00:00Z")) / 86400000);
+function niceDate(d) { // "Fri, 18 Dec 2026"
+  const x = new Date(d + "T00:00:00Z");
+  return `${DAYS[x.getUTCDay()]}, ${x.getUTCDate()} ${MONTHS[x.getUTCMonth()]} ${x.getUTCFullYear()}`;
+}
+function dateLimits() {
+  const s = state.settings;
+  return { min: addDays(s.today, 1), maxStart: addDays(s.today, s.max_days_ahead), maxNights: s.max_nights };
+}
+
+/* the gear this booking needs: pack items + add-ons */
+function wantedItems() {
+  const want = {};
+  const pack = !bk.singleOnly && state.packs.find(p => p.pack_id === bk.pack_id);
+  if (pack) pack.items.forEach(i => { want[i.gear_id] = (want[i.gear_id] || 0) + i.qty; });
+  Object.entries(bk.extras).forEach(([id, q]) => { if (q > 0) want[id] = (want[id] || 0) + q; });
+  return want;
+}
+function extrasText() { // "G09:1;G08:2" for the API
+  return Object.entries(bk.extras).filter(([, q]) => q > 0).map(([id, q]) => `${id}:${q}`).join(";");
+}
+function totals() {
+  const pack = !bk.singleOnly && state.packs.find(p => p.pack_id === bk.pack_id);
+  let perNight = pack ? pack.price_per_night : 0;
+  Object.entries(bk.extras).forEach(([id, q]) => {
+    const g = state.gear.find(x => x.gear_id === id); if (g) perNight += g.price_per_night * q;
+  });
+  const nights = bk.start && bk.end ? nightsBetween(bk.start, bk.end) : 1;
+  const rental = perNight * nights, deposit = state.settings.deposit;
+  return { perNight, nights, rental, deposit, total: rental + deposit };
+}
+function shortages() {
+  if (!bk.avail) return [];
+  const want = wantedItems();
+  return Object.keys(want).filter(id => want[id] > bk.avail.gear[id].free)
+    .map(id => `${bk.avail.gear[id].name} (${bk.avail.gear[id].free} left, need ${want[id]})`);
+}
+function waNormalize(raw) {
+  const d = String(raw).replace(/[\s\-().]/g, "");
+  if (!/^\d+$/.test(d) || !(d.startsWith("08") || d.startsWith("62"))) return null;
+  const n = d.startsWith("0") ? "62" + d.slice(1) : d;
+  return n.length >= 10 && n.length <= 14 ? n : null;
+}
+function fieldErrors() {
+  return {
+    name: !bk.name.trim() ? "Enter your name." : bk.name.trim().length > 60 ? "Name is too long (max 60 characters)." : "",   // fix #4
+    wa: waNormalize(bk.wa) ? "" : "Enter a valid WhatsApp number, for example 0812 3456 7890"
+  };
+}
+
+/* can the renter continue from this step? */
+function stepValid(step) {
+  if (step === 1) return !!bk.mountain_id;
+  if (step === 2) return bk.singleOnly ? Object.values(bk.extras).some(q => q > 0) : !!bk.pack_id;
+  if (step === 3) { const n = bk.start && bk.end ? nightsBetween(bk.start, bk.end) : 0;
+    return n >= 1 && n <= state.settings.max_nights && !!bk.pickup_time && !!bk.avail && !bk.availLoading && shortages().length === 0; }
+  if (step === 4) { const e = fieldErrors(); return !e.name && !e.wa && bk.hikers >= 1 && bk.hikers <= 8; }
+  if (step === 5) return bk.agree && !bk.sending;
+  return false;
+}
+
+/* asks the server which gear is free for the chosen dates */
+async function loadAvailability() {
+  if (!bk.start || !bk.end) return;
+  bk.availLoading = true; bk.availError = ""; bk.avail = null; render();
+  try {
+    const r = await apiGet("getAvailability", { start_date: bk.start, end_date: bk.end });
+    if (!r.ok) throw new Error(r.message);
+    bk.avail = r.data;
+  } catch (err) { bk.availError = "Couldn't check stock right now. Try again."; }
+  bk.availLoading = false; render();
+}
+
+function renderBook() {
+  if (!bk.mountain_id && state.selection && !bk.result) resetBooking(state.selection); // came from "Choose"
+  if (bk.result) return renderBookSuccess();
+  const steps = [stepMountain, stepPack, stepDates, stepDetails, stepSummary];
+  const t = totals();
+  return `<div class="stack">
+    <h1>Book gear</h1>
+    <div><div class="progress" aria-hidden="true">${STEP_NAMES.map((_, i) => `<i class="${i < bk.step ? "on" : ""}"></i>`).join("")}</div>
+      <p class="step-label">Step ${bk.step} of 5 · ${STEP_NAMES.map((n, i) => i === bk.step - 1 ? `<b>${n}</b>` : n).join(" · ")}</p></div>
+    ${steps[bk.step - 1]()}
+  </div>
+  <div class="bk-bar"><div class="wrap">
+    <div class="total"><div class="muted">${bk.start && bk.end ? t.nights + (t.nights === 1 ? " night" : " nights") + " + deposit" : "Per night"}</div>
+      <b>${formatRupiah(bk.start && bk.end ? t.total : t.perNight)}</b></div>
+    ${bk.step > 1 ? `<button class="link" data-action="bk-back">Back</button>` : ""}
+    ${bk.step < 5
+      ? `<button class="btn" data-action="bk-next" ${stepValid(bk.step) ? "" : "disabled"}>Continue</button>`
+      : `<button class="btn" data-action="bk-confirm" ${stepValid(5) ? "" : "disabled"}>${bk.sending ? '<span class="spinner"></span>Saving…' : "Confirm booking"}</button>`}
+  </div></div>`;
+}
+
+function stepMountain() {
+  return `<h2>Where are you hiking?</h2><div class="pick-grid">${state.mountains.map(m => `
+    <button class="card pick" data-action="bk-mountain" data-id="${m.mountain_id}" aria-pressed="${bk.mountain_id === m.mountain_id}">
+      <div class="row"><h3>${esc(m.name)}</h3>${marker(m.level)}</div>
+      <p class="muted">${m.elevation_m.toLocaleString("en-US")} m · ${esc(m.area)} · climb ${esc(m.climb_time)}</p>
+    </button>`).join("")}</div>`;
+}
+
+function stepPack() {
+  const m = state.mountains.find(x => x.mountain_id === bk.mountain_id);
+  const packs = packsForMountain(m).map(p => `
+    <button class="card pick" data-action="bk-pack" data-id="${p.pack_id}" aria-pressed="${!bk.singleOnly && bk.pack_id === p.pack_id}">
+      ${p.pack_id === m.recommended_pack ? `<span class="badge rec">★ Recommended for this trail</span>` : ""}
+      <div class="row" style="margin-top:6px"><h3>${esc(p.name)}</h3><b>${formatRupiah(p.price_per_night)}</b></div>
+      <p class="muted">For ${p.people} people · ${p.items.map(i => (i.qty > 1 ? i.qty + " × " : "") + esc(i.name)).join(", ")}</p>
+    </button>`).join("");
+  const extras = state.gear.map(g => {
+    const q = bk.extras[g.gear_id] || 0;
+    return `<div class="row gear-row"><div><b>${esc(g.name)}</b><div class="muted">${formatRupiah(g.price_per_night)} per night</div></div>
+      <div class="stepper"><button data-action="bk-extra" data-id="${g.gear_id}" data-delta="-1" ${q ? "" : "disabled"} aria-label="One less ${esc(g.name)}">−</button>
+      <b aria-live="polite">${q}</b><button data-action="bk-extra" data-id="${g.gear_id}" data-delta="1" ${q >= Math.min(10, g.stock) ? "disabled" : ""} aria-label="One more ${esc(g.name)}">+</button></div></div>`;
+  }).join("");
+  return `<h2>Choose a pack for ${esc(m.name)}</h2>
+    <div class="pick-grid">${packs}
+      <button class="card pick" data-action="bk-single" aria-pressed="${bk.singleOnly}"><h3>Single items only</h3>
+        <p class="muted">No pack, just the items you add below.</p></button></div>
+    <div class="card"><h3>Add single items ${bk.singleOnly ? "" : "(optional)"}</h3>${extras}</div>`;
+}
+
+function stepDates() {
+  const L = dateLimits();
+  const month = bk.month || (bk.start || L.min).slice(0, 7);
+  const first = new Date(month + "-01T00:00:00Z");
+  const daysInMonth = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  const lead = (first.getUTCDay() + 6) % 7; // weeks start on Monday
+  let cells = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(d => `<div class="dow">${d}</div>`).join("") + "<div></div>".repeat(lead);
+  for (let i = 1; i <= daysInMonth; i++) {
+    const d = month + "-" + String(i).padStart(2, "0");
+    const lastAllowed = addDays(L.maxStart, L.maxNights);
+    const disabled = d < L.min || d > lastAllowed || (!bk.start || bk.end ? d > L.maxStart : false);
+    const cls = d === bk.start || d === bk.end ? "edge" : (bk.start && bk.end && d > bk.start && d < bk.end ? "in" : "");
+    cells += `<button class="${cls}" data-action="bk-date" data-date="${d}" ${disabled ? "disabled" : ""} aria-label="${niceDate(d)}">${i}</button>`;
+  }
+  const prevMonth = addDays(month + "-01", -1).slice(0, 7), nextMonth = addDays(month + "-01", 32).slice(0, 7);
+  const n = bk.start && bk.end ? nightsBetween(bk.start, bk.end) : 0;
+  const short = shortages();
+  let status = "";
+  if (bk.error) status = `<div class="notice err" role="alert">${esc(bk.error)}</div>`; // server said the stock is gone
+  else if (bk.availLoading) status = `<div class="notice" style="background:var(--soft)">Checking stock for your dates…</div>`;
+  else if (bk.availError) status = `<div class="notice err">${esc(bk.availError)} <button class="link" data-action="bk-recheck">Check again</button></div>`;
+  else if (bk.avail && short.length) status = `<div class="notice err" role="alert"><b>Not enough gear for these dates:</b> ${short.map(esc).join(", ")}. Choose other dates or change your pack.</div>`;
+  else if (bk.avail) status = `<div class="notice ok">Everything is available for these dates.</div>`;
+  return `<h2>When do you need it?</h2>
+    <div class="card"><div class="cal-head">
+        <button data-action="bk-month" data-month="${prevMonth}" ${prevMonth < L.min.slice(0, 7) ? "disabled" : ""} aria-label="Previous month">‹</button>
+        <b>${MONTHS[first.getUTCMonth()]} ${first.getUTCFullYear()}</b>
+        <button data-action="bk-month" data-month="${nextMonth}" ${nextMonth > addDays(L.maxStart, L.maxNights).slice(0, 7) ? "disabled" : ""} aria-label="Next month">›</button></div>
+      <div class="cal">${cells}</div>
+      <p class="muted" style="margin-top:8px">${bk.start && !bk.end ? "Now tap your return date." :
+        n ? `${niceDate(bk.start)} → ${niceDate(bk.end)} · ${n} ${n === 1 ? "night" : "nights"}` : "Tap your pickup date, then your return date."}</p>
+      ${bk.dateMsg ? `<div class="notice warn" style="margin-top:8px">${esc(bk.dateMsg)}</div>` : ""}
+    </div>
+    ${status}
+    <div class="card"><h3>Pickup time</h3><div class="chips" style="margin-top:8px">${state.settings.pickup_times.map(t =>
+      `<button class="chip" data-action="bk-time" data-time="${t}" aria-pressed="${bk.pickup_time === t}">${t}</button>`).join("")}</div>
+      <p class="muted" style="margin-top:6px">Return by ${esc(state.settings.return_time)} on your last day.</p></div>`;
+}
+
+function stepDetails() {
+  const e = fieldErrors();
+  const show = f => bk.touched[f] && e[f];
+  return `<h2>Your details</h2><div class="card stack">
+    <div class="field"><label for="bk-name">Full name</label>
+      <input id="bk-name" type="text" autocomplete="name" maxlength="60" value="${esc(bk.name)}" data-field="name" aria-invalid="${!!show("name")}" aria-describedby="err-name">
+      <div class="err-text" id="err-name">${show("name") ? esc(e.name) : ""}</div></div>
+    <div class="field"><label for="bk-wa">WhatsApp number</label>
+      <input id="bk-wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="0812 3456 7890" value="${esc(bk.wa)}" data-field="wa" aria-invalid="${!!show("wa")}" aria-describedby="err-wa">
+      <div class="err-text" id="err-wa">${show("wa") ? esc(e.wa) : ""}</div></div>
+    <div class="row"><div><b>Number of hikers</b><div class="muted">Up to 8</div></div>
+      <div class="stepper"><button data-action="bk-hikers" data-delta="-1" ${bk.hikers <= 1 ? "disabled" : ""} aria-label="One less hiker">−</button>
+      <b aria-live="polite">${bk.hikers}</b><button data-action="bk-hikers" data-delta="1" ${bk.hikers >= 8 ? "disabled" : ""} aria-label="One more hiker">+</button></div></div>
+  </div><p class="muted">No account needed. We use your WhatsApp number to find your booking later.</p>`;
+}
+
+function stepSummary() {
+  const m = state.mountains.find(x => x.mountain_id === bk.mountain_id);
+  const p = !bk.singleOnly && state.packs.find(x => x.pack_id === bk.pack_id);
+  const extras = Object.entries(bk.extras).filter(([, q]) => q > 0)
+    .map(([id, q]) => `${q} × ${esc(state.gear.find(g => g.gear_id === id).name)}`).join(", ");
+  const t = totals();
+  return `<h2>Check and confirm</h2>
+    <div class="card">
+      <div class="sum-row"><span class="muted">Mountain</span><b>${esc(m.name)}</b></div>
+      <div class="sum-row"><span class="muted">Pack</span><b>${p ? esc(p.name) : "Single items only"}</b></div>
+      ${extras ? `<div class="sum-row"><span class="muted">Add-ons</span><b style="text-align:right">${extras}</b></div>` : ""}
+      <div class="sum-row"><span class="muted">Dates</span><b style="text-align:right">${niceDate(bk.start)} → ${niceDate(bk.end)}</b></div>
+      <div class="sum-row"><span class="muted">Pickup</span><b>${bk.pickup_time} · return by ${esc(state.settings.return_time)}</b></div>
+      <div class="sum-row"><span class="muted">Nights · hikers</span><b>${t.nights} · ${bk.hikers}</b></div>
+      <div class="sum-row"><span class="muted">Name</span><b>${esc(bk.name)}</b></div>
+    </div>
+    <div class="card">
+      <div class="sum-row"><span>Rental (${t.nights} × ${formatRupiah(t.perNight)})</span><span>${formatRupiah(t.rental)}</span></div>
+      <div class="sum-row"><span>Deposit (refunded after return)</span><span>${formatRupiah(t.deposit)}</span></div>
+      <div class="sum-row total"><span>Total transfer</span><span>${formatRupiah(t.total)}</span></div>
+      <p class="muted">If you have a free night from the loyalty card, it is taken off automatically.</p>
+    </div>
+    <label class="check"><input type="checkbox" data-field="agree" ${bk.agree ? "checked" : ""}>
+      <span>I agree to the rental terms (return by ${esc(state.settings.return_time)})</span></label>
+    ${bk.error ? `<div class="notice err" role="alert">${esc(bk.error)}</div>` : ""}`;
+}
+
+function renderBookSuccess() {
+  const r = bk.result, s = state.settings;
+  return `<div class="stack">
+    <div class="card stack" style="text-align:center">
+      <span class="badge rec" style="justify-self:center">Pending payment</span>
+      <h1>${esc(r.booking_id)}</h1>
+      <p>Transfer <b>${formatRupiah(r.total_transfer)}</b> within <span class="countdown" id="bk-countdown">--:--</span></p>
+      ${r.discount ? `<div class="notice ok">Your loyalty free night was applied: ${formatRupiah(r.discount)} off.</div>` : ""}
+    </div>
+    <div class="card">
+      <div class="sum-row"><span>Rental</span><span>${formatRupiah(r.rental_total)}</span></div>
+      ${r.discount ? `<div class="sum-row"><span>Free night</span><span>−${formatRupiah(r.discount)}</span></div>` : ""}
+      <div class="sum-row"><span>Deposit (refunded after return)</span><span>${formatRupiah(r.deposit)}</span></div>
+      <div class="sum-row total"><span>Total transfer</span><span>${formatRupiah(r.total_transfer)}</span></div>
+      <div class="row" style="margin-top:10px"><span>${esc(r.bank_info)}</span>
+        <button class="ghost" data-action="bk-copy">Copy</button></div>
+    </div>
+    <a class="btn block" href="${whatsappLink()}" target="_blank" rel="noopener">Send to admin on WhatsApp</a>
+    <p class="muted" style="text-align:center">Send your transfer proof in the same chat. The owner marks your booking as paid.</p>
+    <div style="text-align:center"><button class="link" data-action="bk-new">Make another booking</button></div>
+  </div>`;
+}
+
+function whatsappLink() {
+  const r = bk.result, s = state.settings;
+  const m = state.mountains.find(x => x.mountain_id === bk.mountain_id);
+  const p = !bk.singleOnly && state.packs.find(x => x.pack_id === bk.pack_id);
+  const extras = Object.entries(bk.extras).filter(([, q]) => q > 0)
+    .map(([id, q]) => `${q} × ${state.gear.find(g => g.gear_id === id).name}`).join(", ");
+  const msg = [
+    "Hi Tapak Rimba, I just made a booking:",
+    `Booking ID: ${r.booking_id}`,
+    `Name: ${bk.name.trim()}`,
+    `Mountain: ${m.name}`,
+    `Pack: ${p ? p.name : "Single items only"}`,
+    extras ? `Add-ons: ${extras}` : null,
+    `Pickup: ${niceDate(bk.start)}, ${bk.pickup_time}`,
+    `Return: ${niceDate(bk.end)}, by ${s.return_time}`,
+    `Total transfer: ${formatRupiah(r.total_transfer)}`,
+    "I will send the transfer proof here. Thank you!"
+  ].filter(Boolean).join("\n");
+  return `https://wa.me/${s.admin_wa}?text=${encodeURIComponent(msg)}`;
+}
+
+// countdown to pay_deadline ('yyyy-MM-dd HH:mm' in Jakarta time), updated every second
+let countdownTimer = null;
+function startCountdown() {
+  clearInterval(countdownTimer);
+  const deadline = new Date(bk.result.pay_deadline.replace(" ", "T") + ":00+07:00").getTime();
+  const tick = () => {
+    const el = document.getElementById("bk-countdown");
+    if (!el) return;
+    const left = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
+    el.textContent = left ? `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}` : "time is up";
+    if (!left) clearInterval(countdownTimer);
+  };
+  tick(); countdownTimer = setInterval(tick, 1000);
+}
+
+async function confirmBooking() {
+  if (bk.sending) return;                       // never send twice
+  bk.sending = true; bk.error = ""; render();
+  try {
+    const r = await apiPost("createBooking", {
+      mountain_id: bk.mountain_id, pack_id: bk.singleOnly ? "" : bk.pack_id, extra_items: extrasText(),
+      start_date: bk.start, end_date: bk.end, pickup_time: bk.pickup_time,
+      customer_name: bk.name.trim(), wa_number: bk.wa, hikers: bk.hikers
+    });
+    if (!r.ok) {
+      bk.error = r.message;
+      if (/not enough gear/i.test(r.message)) { bk.step = 3; bk.sending = false; loadAvailability(); return; }
+    } else {
+      bk.result = r.data;
+    }
+  } catch (err) {
+    bk.error = "We couldn't reach the shop. Check your internet connection and try again.";
+  }
+  bk.sending = false; render();
+  if (bk.result) { window.scrollTo(0, 0); startCountdown(); }
+}
+
+/* handles every click inside the wizard (buttons with data-action="bk-…") */
+function bookingAction(a, t) {
+  const L = state.settings && dateLimits();
+  if (["bk-date", "bk-pack", "bk-single", "bk-extra", "bk-mountain"].includes(a)) bk.error = ""; // a change clears the old server message
+  if (a === "bk-mountain") { bk.mountain_id = t.dataset.id;
+    const m = state.mountains.find(x => x.mountain_id === bk.mountain_id);
+    if (bk.pack_id && !packsForMountain(m).some(p => p.pack_id === bk.pack_id)) bk.pack_id = null; }
+  if (a === "bk-pack") { bk.pack_id = t.dataset.id; bk.singleOnly = false; }
+  if (a === "bk-single") { bk.singleOnly = true; bk.pack_id = null; }
+  if (a === "bk-extra") { const id = t.dataset.id; bk.extras[id] = Math.max(0, (bk.extras[id] || 0) + Number(t.dataset.delta)); }
+  if (a === "bk-month") bk.month = t.dataset.month;
+  if (a === "bk-time") bk.pickup_time = t.dataset.time;
+  if (a === "bk-hikers") bk.hikers = Math.min(8, Math.max(1, bk.hikers + Number(t.dataset.delta)));
+  if (a === "bk-recheck") { loadAvailability(); return; }
+  if (a === "bk-date") {
+    const d = t.dataset.date; bk.dateMsg = "";
+    if (!bk.start || bk.end || d <= bk.start) {          // first tap: pickup date
+      if (d > L.maxStart) { bk.dateMsg = `Pickup can be at most ${state.settings.max_days_ahead} days ahead.`; }
+      else { bk.start = d; bk.end = null; bk.avail = null; }
+    } else if (nightsBetween(bk.start, d) > L.maxNights) {
+      bk.dateMsg = `Rentals can be 1 to ${L.maxNights} nights.`;
+    } else { bk.end = d; render(); loadAvailability(); return; }
+  }
+  if (a === "bk-next" && stepValid(bk.step)) {
+    bk.step++; window.scrollTo(0, 0);
+    if (bk.step === 3 && bk.start && bk.end) { render(); loadAvailability(); return; } // pack may have changed
+  } else if (a === "bk-next" && bk.step === 4) { bk.touched = { name: true, wa: true }; }
+  if (a === "bk-back") { bk.step = Math.max(1, bk.step - 1); bk.error = ""; window.scrollTo(0, 0); }
+  if (a === "bk-confirm") { confirmBooking(); return; }
+  if (a === "bk-copy") {
+    const text = state.settings.bank_info;
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
+      () => { t.textContent = "Copied"; }, () => { window.prompt("Copy the bank details:", text); });
+    return;
+  }
+  if (a === "bk-new") { clearInterval(countdownTimer); resetBooking(null); saveSelection(null); }
+  render();
+}
+
+/* typing in the Your details step: update the state and only the error text, so the cursor stays put */
+document.addEventListener("input", e => {
+  const f = e.target.dataset.field;
+  if (!f) return;
+  if (f === "agree") { bk.agree = e.target.checked; render(); return; }
+  bk[f] = e.target.value;
+  if (f === "wa" && bk.wa.replace(/\D/g, "").length >= 10) bk.touched.wa = true; // show WhatsApp errors once it looks complete
+  updateDetailErrors();
+});
+document.addEventListener("focusout", e => {
+  const f = e.target.dataset && e.target.dataset.field;
+  if (f === "name" || f === "wa") { bk.touched[f] = true; updateDetailErrors(); }
+});
+function updateDetailErrors() {
+  const e = fieldErrors();
+  ["name", "wa"].forEach(f => {
+    const input = document.getElementById("bk-" + f), box = document.getElementById("err-" + f);
+    if (!input || !box) return;
+    const msg = bk.touched[f] ? e[f] : "";
+    box.textContent = msg; input.setAttribute("aria-invalid", !!msg);
+  });
+  const next = document.querySelector('[data-action="bk-next"]');
+  if (next) next.disabled = !stepValid(bk.step);
+}
+
+/* ---------- My Trips (NEW in 3.3, replaces renderTripsPlaceholder) ---------- */
+const STATUS_LABEL = { Pending: "Pending payment", Paid: "Paid", PickedUp: "Picked up", Returned: "Returned", Cancelled: "Cancelled", Expired: "Expired" };
+
+const trips = {
+  wa: "", loading: false, error: "", data: null,         // data = answer of getMyBookings
+  reviewFor: null, rating: 0, comment: "", sending: false, reviewError: "", thanksFor: null
+};
+// keep the last checked number for this visit (storage can be blocked, so try/catch)
+try { trips.wa = sessionStorage.getItem("tr-wa") || ""; } catch (e) {}
+
+async function checkTrips() {
+  const wa = waNormalize(trips.wa);                       // same rule as the booking form
+  trips.error = ""; trips.data = null; trips.reviewFor = null; trips.thanksFor = null;
+  if (!wa) { trips.error = "Enter a valid WhatsApp number, for example 0812 3456 7890"; render(); return; }
+  trips.loading = true; render();
+  try {
+    const r = await apiGet("getMyBookings", { wa_number: wa });
+    if (!r.ok) throw new Error(r.message);
+    trips.data = r.data;
+    try { sessionStorage.setItem("tr-wa", trips.wa); } catch (e) {}
+  } catch (err) {
+    trips.error = "We couldn't load your trips. Check your internet connection and try again.";
+  }
+  trips.loading = false; render();
+}
+
+function renderTrips() {
+  return `<div class="stack">
+    <h1>My trips</h1>
+    <p class="muted">No account needed. Use the WhatsApp number you booked with.</p>
+    <form class="check-form" data-form="trips">
+      <input type="tel" inputmode="tel" autocomplete="tel" placeholder="0812 3456 7890" aria-label="WhatsApp number"
+        value="${esc(trips.wa)}" data-trips="wa">
+      <button class="btn" type="submit" ${trips.loading ? "disabled" : ""}>Check</button>
+    </form>
+    ${trips.error ? `<div class="notice err" role="alert">${esc(trips.error)}</div>` : ""}
+    ${trips.loading ? `<div class="stack" aria-busy="true" aria-label="Loading">
+        <div class="skel" style="height:120px"></div><div class="skel" style="height:110px"></div><div class="skel" style="height:110px"></div></div>` : ""}
+    ${trips.data ? renderTripsResult() : ""}
+  </div>`;
+}
+
+function renderTripsResult() {
+  const d = trips.data;
+  if (!d.bookings.length) {
+    return `<div class="card empty"><h3>No bookings for this number</h3>
+      <p class="muted">Check the number you used when booking, or make your first booking.</p>
+      <button class="link" data-action="book-now">Book gear →</button></div>`;
+  }
+  const L = (state.settings && state.settings.loyalty_trips) || 5;
+  const filled = L - d.trips_to_next_free;                // trips done in the current set of 5
+  const stamps = Array.from({ length: L }, (_, i) => `<i class="${i < filled ? "on" : ""}" aria-hidden="true">${i < filled ? "✓" : ""}</i>`).join("");
+  return `
+    <div class="card loyalty">
+      <div class="row"><h2>Loyalty card</h2><span class="muted">${d.returned_trips} trips returned</span></div>
+      <div class="stamps" role="img" aria-label="${filled} of ${L} trips">${stamps}</div>
+      <p>${d.trips_to_next_free} more ${d.trips_to_next_free === 1 ? "trip" : "trips"} for a free night</p>
+    </div>
+    ${d.free_nights > 0 ? `<div class="notice ok">You have ${d.free_nights} free ${d.free_nights === 1 ? "night" : "nights"}. It is applied automatically to your next booking.</div>` : ""}
+    <h2>Your bookings</h2>
+    ${d.bookings.map(tripCard).join("")}`;
+}
+
+function depositLine(b) {
+  if (b.status === "Returned" && b.deposit_refund !== null) {
+    return b.damage_cost > 0
+      ? `Damage cost ${formatRupiah(b.damage_cost)} · ${formatRupiah(b.deposit_refund)} refunded`
+      : `Deposit: ${formatRupiah(b.deposit_refund)} refunded`;
+  }
+  if (b.status === "Paid" || b.status === "PickedUp") return `Deposit ${formatRupiah(b.deposit)} held until you return the gear`;
+  if (b.status === "Pending") return `Waiting for your transfer`;
+  return "";
+}
+
+function tripCard(b) {
+  const open = trips.reviewFor === b.booking_id;
+  const dep = depositLine(b);
+  return `<article class="card">
+    <div class="trip-head"><div><b>${esc(b.booking_id)}</b>
+        <div>${esc(b.pack)} · ${esc(b.mountain)}</div></div>
+      <span class="status st-${esc(b.status)}">${esc(STATUS_LABEL[b.status] || b.status)}</span></div>
+    <p class="muted" style="margin-top:4px">${niceDate(b.start_date)} → ${niceDate(b.end_date)} · pickup ${esc(b.pickup_time)}</p>
+    <div class="row" style="margin-top:4px"><span class="muted">Total transfer${b.discount ? " (free night applied)" : ""}</span><b>${formatRupiah(b.total_transfer)}</b></div>
+    ${dep ? `<p style="margin-top:4px;font-size:15px">${dep}</p>` : ""}
+    ${trips.thanksFor === b.booking_id ? `<div class="notice ok" style="margin-top:10px">Thanks for your review!</div>` : ""}
+    ${b.can_review && !open ? `<button class="link" data-action="tr-review" data-id="${esc(b.booking_id)}">Give a review →</button>` : ""}
+    ${open ? reviewForm(b) : ""}
+  </article>`;
+}
+
+function reviewForm(b) {
+  const stars = [1, 2, 3, 4, 5].map(n => `<button type="button" class="${n <= trips.rating ? "on" : ""}" data-action="tr-star" data-n="${n}"
+      aria-label="${n} ${n === 1 ? "star" : "stars"}" aria-pressed="${n === trips.rating}">★</button>`).join("");
+  return `<div class="review-form stack">
+    <h3>How was the gear?</h3>
+    <div class="star-row" role="group" aria-label="Rating">${stars}</div>
+    <div><textarea maxlength="200" placeholder="Tell other hikers how the gear worked for you (optional)" aria-label="Review"
+      data-trips="comment">${esc(trips.comment)}</textarea>
+      <div class="row muted"><span>${trips.rating ? "" : "Tap a star to rate"}</span><span id="tr-count">${trips.comment.length}/200</span></div></div>
+    ${trips.reviewError ? `<div class="notice err" role="alert">${esc(trips.reviewError)}</div>` : ""}
+    <div class="row"><button class="link" data-action="tr-cancel">Cancel</button>
+      <button class="btn" data-action="tr-send" data-id="${esc(b.booking_id)}" ${!trips.rating || trips.sending ? "disabled" : ""}>
+        ${trips.sending ? '<span class="spinner"></span>Sending…' : "Send review"}</button></div>
+  </div>`;
+}
+
+async function sendReview(id) {
+  if (trips.sending) return;                              // never send twice
+  trips.sending = true; trips.reviewError = ""; render();
+  try {
+    const r = await apiPost("createReview", { booking_id: id, wa_number: waNormalize(trips.wa), rating: trips.rating, comment: trips.comment.trim() });
+    if (!r.ok) throw new Error(r.message);
+    const b = trips.data.bookings.find(x => x.booking_id === id);
+    if (b) b.can_review = false;                          // hide the link for this booking
+    trips.reviewFor = null; trips.thanksFor = id;
+    const latest = await apiGet("getLatestReviews");      // refresh the reviews on Home
+    if (latest.ok) state.reviews = latest.data;
+  } catch (err) {
+    trips.reviewError = err.message && !/fetch/i.test(err.message) ? err.message : "We couldn't send your review. Try again.";
+  }
+  trips.sending = false; render();
+}
+
+/* clicks inside My Trips (buttons with data-action="tr-…") */
+function tripsAction(a, t) {
+  if (a === "tr-review") { trips.reviewFor = t.dataset.id; trips.rating = 0; trips.comment = ""; trips.reviewError = ""; trips.thanksFor = null; }
+  if (a === "tr-star") trips.rating = Number(t.dataset.n);
+  if (a === "tr-cancel") trips.reviewFor = null;
+  if (a === "tr-send") { sendReview(t.dataset.id); return; }
+  render();
+}
+
+/* typing: keep the value without re-rendering, so the cursor stays put */
+document.addEventListener("input", e => {
+  const f = e.target.dataset.trips;
+  if (!f) return;
+  trips[f] = e.target.value;
+  if (f === "comment") { const c = document.getElementById("tr-count"); if (c) c.textContent = `${trips.comment.length}/200`; }
+});
+/* the Check button and the Enter key both submit the form */
+document.addEventListener("submit", e => {
+  if (e.target.dataset.form !== "trips") return;
+  e.preventDefault();
+  checkTrips();
+});
+// show the list again when coming back to My Trips with a number from this visit
+window.addEventListener("hashchange", () => { if (currentTab() === "trips" && trips.wa && !trips.data && !trips.loading) checkTrips(); });
+if (currentTab() === "trips" && trips.wa) setTimeout(checkTrips, 0);
+
+/* ===================== Admin panel (NEW in 4.1) ===================== */
+const adm = {
+  pin: "", view: "today", data: null, loading: false, error: "", loginError: "", loggingIn: false,
+  filters: { q: "", date: "", status: "", pack: "" },
+  returning: null, damage: "0", cancelling: null, busy: null, flash: "", flashOk: true
+};
+try { adm.pin = sessionStorage.getItem("tr-admin-pin") || ""; } catch (e) {}
+
+async function adminLogin(pin) {
+  adm.loggingIn = true; adm.loginError = ""; render();
+  try {
+    const r = await apiPost("adminLogin", { pin });
+    if (!r.ok) throw new Error(r.message);
+    adm.pin = pin; adm.pinDraft = "";
+    try { sessionStorage.setItem("tr-admin-pin", pin); } catch (e) {}
+    adm.loggingIn = false;
+    await loadAdmin();
+  } catch (err) {
+    adm.loginError = /pin/i.test(err.message) ? "Wrong PIN. Try again." : "We couldn't reach the server. Try again.";
+    adm.loggingIn = false; render();
+  }
+}
+
+function adminLogout() {
+  try { sessionStorage.removeItem("tr-admin-pin"); } catch (e) {}
+  Object.assign(adm, { pin: "", data: null, error: "", flash: "", returning: null, cancelling: null });
+  render();
+}
+
+async function loadAdmin() {
+  adm.loading = true; adm.error = ""; render();
+  try {
+    const r = await apiPost("getAdminBookings", { pin: adm.pin });
+    if (!r.ok) {
+      if (/pin/i.test(r.message)) { adminLogout(); adm.loginError = "Please log in again."; render(); return; }
+      throw new Error(r.message);
+    }
+    adm.data = r.data;
+  } catch (err) { adm.error = "We couldn't load the bookings. Try again."; }
+  adm.loading = false; render();
+}
+
+/* the one next step for each status */
+const NEXT_STEP = { Pending: { status: "Paid", label: "Mark paid" }, Paid: { status: "PickedUp", label: "Mark picked up" },
+                    PickedUp: { status: "Returned", label: "Mark returned" },
+                    Expired: { status: "Paid", label: "Mark paid (late)" } };   // fix #2: transfer arrived after 60 minutes
+
+async function changeStatus(id, status, damage) {
+  adm.busy = id; adm.flash = ""; render();
+  try {
+    const r = await apiPost("updateStatus", { pin: adm.pin, booking_id: id, status, damage_cost: damage || 0 });
+    if (!r.ok) throw new Error(r.message);
+    adm.flashOk = true;
+    adm.flash = r.data.reward ? `${id} returned. 🎉 This customer earned a free night!` :
+      status === "Returned" ? `${id} returned. Refund ${formatRupiah(r.data.deposit_refund)} to the customer.` : `${id}: ${r.data.message}`;
+    adm.returning = null; adm.cancelling = null;
+  } catch (err) { adm.flashOk = false; adm.flash = err.message || "Couldn't update the booking."; }
+  adm.busy = null;
+  await loadAdmin();                                       // refresh the lists
+  window.scrollTo(0, 0);
+}
+
+/* minutes left before a Pending booking expires */
+function minutesLeft(b) {
+  const created = new Date(b.created_at.replace(" ", "T") + ":00+07:00").getTime();
+  const total = (state.settings && state.settings.payment_minutes) || 60;
+  return Math.max(0, Math.ceil(total - (Date.now() - created) / 60000));
+}
+
+/* gear text for a booking: pack name + its items + add-ons */
+function bookingItemsText(b) {
+  const pack = state.packs.find(p => p.pack_id === b.pack_id);
+  const parts = pack ? pack.items.map(i => (i.qty > 1 ? i.qty + " × " : "") + i.name) : [];
+  (b.extra_items || "").split(";").filter(Boolean).forEach(x => {
+    const [id, q] = x.split(":"); const g = state.gear.find(g => g.gear_id === id);
+    parts.push(`${q} × ${g ? g.name : id} (add-on)`);
+  });
+  return parts.join(", ");
+}
+
+function waCustomer(b, kind) {
+  const s = state.settings;
+  const msg = kind === "paid"
+    ? `Hi ${b.customer_name}, your payment for booking ${b.booking_id} is received. See you at Tapak Rimba (Jl. Raya Tajur No. 21, Bogor) on ${niceDate(b.start_date)} at ${b.pickup_time}. Show this booking ID at the counter.`
+    : `Hi ${b.customer_name}, a reminder from Tapak Rimba: please return the gear for booking ${b.booking_id} by ${s.return_time} on ${niceDate(b.end_date)}. Your ${formatRupiah(b.deposit)} deposit is refunded after the check. Thank you!`;
+  return `https://wa.me/${b.wa_number}?text=${encodeURIComponent(msg)}`;
+}
+
+function adminCard(b) {
+  const today = adm.data.today, tomorrow = addDays(today, 1);
+  const next = b.status === "Expired" && b.start_date < today ? null : NEXT_STEP[b.status];   // no late payment after the pickup date
+  const busy = adm.busy === b.booking_id;
+  const links = [];
+  if (b.status === "Paid") links.push(`<a class="link" href="${waCustomer(b, "paid")}" target="_blank" rel="noopener">WA: Payment received ↗</a>`);
+  if ((b.status === "Paid" || b.status === "PickedUp") && b.end_date <= tomorrow)   // due today/tomorrow, or late
+    links.push(`<a class="link" href="${waCustomer(b, "reminder")}" target="_blank" rel="noopener">WA: Return reminder ↗</a>`);
+  if (b.status === "Pending" || b.status === "Paid")
+    links.push(`<button class="link danger" data-action="adm-cancel" data-id="${b.booking_id}">Cancel</button>`);
+
+  let inline = "";
+  if (adm.returning === b.booking_id) {
+    const dmg = Math.max(0, Number(adm.damage) || 0);
+    inline = `<div class="inline-box stack">
+      <label for="adm-damage"><b>Damage cost</b> <span class="muted">(0 if everything is fine)</span></label>
+      <div class="row"><input id="adm-damage" type="number" min="0" step="5000" value="${esc(adm.damage)}" data-adm="damage" inputmode="numeric">
+        <span>Refund: <b id="adm-refund">${formatRupiah(Math.max(0, b.deposit - dmg))}</b></span></div>
+      <div class="row"><button class="link" data-action="adm-close">Back</button>
+        <button class="btn sm" data-action="adm-return-ok" data-id="${b.booking_id}" ${busy ? "disabled" : ""}>Confirm return</button></div></div>`;
+  } else if (adm.cancelling === b.booking_id) {
+    inline = `<div class="inline-box stack" role="alertdialog" aria-label="Cancel booking">
+      <b>Cancel ${esc(b.booking_id)}?</b>
+      <p class="muted">The gear becomes free again${b.status === "Paid" ? ". Refund the transfer to the customer yourself" : ""}.</p>
+      <div class="row"><button class="link" data-action="adm-close">Keep booking</button>
+        <button class="btn sm" style="background:var(--err);color:#fff" data-action="adm-cancel-ok" data-id="${b.booking_id}" ${busy ? "disabled" : ""}>Yes, cancel</button></div></div>`;
+  }
+  const late = b.status === "PickedUp" && b.end_date < today;
+  return `<article class="card adm-card">
+    <div class="trip-head"><div><b>${esc(b.booking_id)}</b> · ${esc(b.customer_name)}
+        <div class="meta">${esc(b.wa_number)} · ${b.hikers} hikers</div></div>
+      <span class="status st-${esc(b.status)}">${esc(STATUS_LABEL[b.status] || b.status)}${late ? " · late" : ""}</span></div>
+    <p style="margin-top:6px"><b>${esc(b.pack)}</b> · ${esc(b.mountain)}</p>
+    <p class="meta">${esc(bookingItemsText(b))}</p>
+    <p class="meta">${niceDate(b.start_date)} ${esc(b.pickup_time)} → ${niceDate(b.end_date)} by ${esc(state.settings.return_time)} · ${formatRupiah(b.total_transfer)}</p>
+    ${b.status === "Pending" ? `<p class="meta" style="color:var(--warn)">${minutesLeft(b)} min left to pay</p>` : ""}
+    ${b.status === "Expired" && next ? `<p class="meta" style="color:var(--warn)">Payment time ran out. If the transfer did arrive, you can still mark it paid.</p>` : ""}
+    ${b.status === "Returned" && b.deposit_refund !== "" ? `<p class="meta">Refund ${formatRupiah(b.deposit_refund)}${Number(b.damage_cost) ? " (damage " + formatRupiah(b.damage_cost) + ")" : ""}</p>` : ""}
+    ${inline || `<div class="adm-actions"><div class="links">${links.join("")}</div>
+      ${next ? `<button class="btn sm" data-action="adm-next" data-id="${b.booking_id}" data-status="${next.status}" ${busy ? "disabled" : ""}>${busy ? "Saving…" : next.label}</button>` : ""}</div>`}
+  </article>`;
+}
+
+function adminSection(title, list, empty) {
+  return `<h2 style="margin-top:8px">${title}<span class="count">${list.length}</span></h2>
+    ${list.length ? `<div class="adm-list">${list.map(adminCard).join("")}</div>` : `<p class="muted">${empty}</p>`}`;
+}
+
+function renderAdminToday() {
+  const all = adm.data.bookings, today = adm.data.today;
+  const pickups = all.filter(b => b.status === "Paid" && b.start_date === today).sort((a, b) => a.pickup_time < b.pickup_time ? -1 : 1);
+  const returns = all.filter(b => b.status === "PickedUp" && b.end_date <= today);   // due today, plus late ones
+  const waiting = all.filter(b => b.status === "Pending" ||
+    (b.status === "Expired" && b.created_at.slice(0, 10) >= addDays(today, -1) && b.start_date >= today));   // fix #2: show just-expired too
+  return adminSection("Pickups today", pickups, "No pickups today.") +
+    adminSection(`Returns due today (by ${esc(state.settings.return_time)})`, returns, "No returns due today.") +
+    adminSection("Waiting for payment", waiting, "No bookings waiting for payment.");
+}
+
+function renderAdminAll() {
+  const f = adm.filters, q = f.q.trim().toLowerCase().replace(/\s/g, "");
+  const list = adm.data.bookings.filter(b =>
+    (!q || b.customer_name.toLowerCase().replace(/\s/g, "").includes(q) || b.wa_number.includes(q.replace(/^0/, "62")) || b.booking_id.toLowerCase().includes(q)) &&
+    (!f.date || (b.start_date <= f.date && b.end_date >= f.date)) &&
+    (!f.status || b.status === f.status) && (!f.pack || b.pack_id === f.pack));
+  const opt = (v, label, cur) => `<option value="${v}" ${cur === v ? "selected" : ""}>${label}</option>`;
+  return `<div class="filters" role="search">
+      <input class="full" type="search" placeholder="Search name, WhatsApp or booking ID" value="${esc(f.q)}" data-adm="q" aria-label="Search bookings">
+      <input type="date" value="${esc(f.date)}" data-adm="date" aria-label="Bookings on this date">
+      <select data-adm="status" aria-label="Status">${opt("", "All statuses", f.status)}${Object.keys(STATUS_LABEL).map(s => opt(s, STATUS_LABEL[s], f.status)).join("")}</select>
+      <select data-adm="pack" aria-label="Pack">${opt("", "All packs", f.pack)}${state.packs.map(p => opt(p.pack_id, p.name, f.pack)).join("")}</select>
+    </div>
+    <p class="muted" id="adm-count">${list.length} of ${adm.data.bookings.length} bookings</p>
+    <div class="adm-list" id="adm-all">${list.map(adminCard).join("") || `<p class="muted">No bookings match.</p>`}</div>`;
+}
+
+function renderAdmin() {
+  if (!adm.pin) {
+    return `<form class="card pin-card stack" data-form="admin-login">
+      <span class="logo" style="margin:0 auto" aria-hidden="true">T</span>
+      <h2>Admin login</h2><p class="muted">For the Tapak Rimba shop owner.</p>
+      <input type="password" inputmode="numeric" autocomplete="current-password" maxlength="8" aria-label="Admin PIN" placeholder="••••" data-adm="pinInput" value="${esc(adm.pinDraft || "")}">
+      ${adm.loginError ? `<div class="notice err" role="alert">${esc(adm.loginError)}</div>` : ""}
+      <button class="btn block" type="submit" ${adm.loggingIn ? "disabled" : ""}>${adm.loggingIn ? "Checking…" : "Log in"}</button>
+      <a href="#home" class="muted">Back to the shop</a></form>`;
+  }
+  if (state.loading) return skeletonCards();                          // shop data (packs, gear) first
+  if (!adm.data && !adm.loading && !adm.error) { adm.loading = true; setTimeout(loadAdmin, 0); }
+  const tabs = [["today", "Today"], ["all", "All bookings"], ["reports", "Reports"]].map(([v, l]) =>   // CHANGED in 4.2
+    `<button class="chip" data-action="adm-view" data-value="${v}" aria-pressed="${adm.view === v}">${l}</button>`).join("");
+  return `<div class="stack">
+    <div class="admin-head"><h1>Admin</h1>
+      <div><button class="link" data-action="adm-reload">Refresh</button> · <button class="link" data-action="adm-logout">Log out</button></div></div>
+    <div class="chips" role="group" aria-label="Admin views">${tabs}</div>
+    ${adm.flash ? `<div class="notice ${adm.flashOk ? "ok" : "err"}" role="status">${esc(adm.flash)}</div>` : ""}
+    ${adm.error ? `<div class="notice err" role="alert">${esc(adm.error)} <button class="link" data-action="adm-reload">Try again</button></div>` : ""}
+    ${adm.loading && !adm.data ? skeletonCards() : ""}
+    ${adm.data ? (adm.view === "today" ? renderAdminToday() : adm.view === "all" ? renderAdminAll() : renderReports()) : ""}   <!-- CHANGED in 4.2 -->
+  </div>`;
+}
+
+/* clicks inside the admin panel (data-action="adm-…") */
+function adminAction(a, t) {
+  const id = t.dataset.id;
+  if (a === "adm-view") { adm.view = t.dataset.value; adm.returning = adm.cancelling = null; }
+  if (a === "adm-logout") { adminLogout(); return; }
+  if (a === "adm-reload") { adm.flash = ""; loadAdmin(); return; }   // new bookings from renters appear
+  if (a === "adm-report") { loadReport(); return; }                  // NEW in 4.2
+  if (a === "adm-csv") { downloadCsv(); return; }                    // NEW in 4.2
+  if (a === "adm-close") { adm.returning = adm.cancelling = null; }
+  if (a === "adm-cancel") { adm.cancelling = id; adm.returning = null; }
+  if (a === "adm-cancel-ok") { changeStatus(id, "Cancelled"); return; }
+  if (a === "adm-next") {
+    if (t.dataset.status === "Returned") { adm.returning = id; adm.damage = "0"; adm.cancelling = null; }
+    else { changeStatus(id, t.dataset.status); return; }
+  }
+  if (a === "adm-return-ok") { changeStatus(id, "Returned", Math.max(0, Number(adm.damage) || 0)); return; }
+  render();
+}
+
+/* typing in admin fields: filters re-draw only the list, damage updates the refund live */
+document.addEventListener("input", e => {
+  const f = e.target.dataset.adm;
+  if (!f) return;
+  if (f === "pinInput") { adm.pinDraft = e.target.value; return; }   // keep what was typed if the page re-draws while loading
+  if (f === "damage") {
+    adm.damage = e.target.value;
+    const b = adm.data.bookings.find(x => x.booking_id === adm.returning);
+    const out = document.getElementById("adm-refund");
+    if (b && out) out.textContent = formatRupiah(Math.max(0, b.deposit - Math.max(0, Number(adm.damage) || 0)));
+    return;
+  }
+  adm.filters[f] = e.target.value;
+  const box = document.createElement("div"); box.innerHTML = renderAdminAll();
+  document.getElementById("adm-all").replaceWith(box.querySelector("#adm-all"));
+  document.getElementById("adm-count").replaceWith(box.querySelector("#adm-count"));
+});
+document.addEventListener("change", e => {          // date and select filters
+  const f = e.target.dataset.adm;
+  if (f === "date" || f === "status" || f === "pack") { adm.filters[f] = e.target.value; render(); }
+});
+document.addEventListener("submit", e => {
+  if (e.target.dataset.form !== "admin-login") return;
+  e.preventDefault();
+  const pin = e.target.querySelector("[data-adm=pinInput]").value.trim();
+  if (!pin) { adm.loginError = "Enter the PIN."; render(); return; }
+  adminLogin(pin);
+});
+
+/* ===================== Reports (NEW in 4.2) ===================== */
+const rep = { month: "", data: null, loading: false, error: "" };
+let charts = [];                                           // Chart.js objects, destroyed before redrawing
+
+async function loadReport() {
+  if (!rep.month) rep.month = (adm.data ? adm.data.today : state.settings.today).slice(0, 7);
+  rep.loading = true; rep.error = ""; render();
+  try {
+    const r = await apiPost("getReport", { pin: adm.pin, month: rep.month });
+    if (!r.ok) throw new Error(r.message);
+    rep.data = r.data;
+  } catch (err) { rep.data = null; rep.error = /pin/i.test(err.message) ? "Please log in again." : "We couldn't load the report. Try again."; }
+  rep.loading = false; render();
+}
+
+function monthLabel(m) { // "December 2026"
+  const names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  return `${names[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}`;
+}
+
+function renderReports() {
+  if (!rep.data && !rep.loading && !rep.error) { rep.loading = true; setTimeout(loadReport, 0); }
+  const d = rep.data;
+  const thisMonth = adm.data.today.slice(0, 7);
+  const head = `<div class="month-row">
+      <h2>Report · ${esc(monthLabel(rep.month || thisMonth))}</h2>
+      <input type="month" value="${esc(rep.month || thisMonth)}" max="${thisMonth}" data-rep="month" aria-label="Report month">
+    </div>`;
+  if (rep.loading) return head + skeletonCards();
+  if (rep.error) return head + `<div class="notice err" role="alert">${esc(rep.error)} <button class="link" data-action="adm-report">Try again</button></div>`;
+  if (!d) return head;
+  const totalBookings = Object.values(d.bookings_per_status).reduce((a, b) => a + b, 0);
+  if (!totalBookings) return head + `<div class="card empty"><h3>No bookings this month</h3><p class="muted">Choose another month.</p></div>`;
+  const statusChips = Object.entries(d.bookings_per_status).filter(([, n]) => n > 0)
+    .map(([s, n]) => `<span class="status st-${s}">${esc(STATUS_LABEL[s])}: ${n}</span>`).join("");
+  const rows = (list, unit) => list.length ? `<table class="mini-table">${list.map(x =>
+    `<tr><td>${esc(x.name)}</td><td>${x.count} ${unit}</td></tr>`).join("")}</table>` : `<p class="muted">None this month.</p>`;
+  const ratings = d.rating_per_pack.length ? `<table class="mini-table">${d.rating_per_pack.map(x =>
+    `<tr><td>${esc(x.name)} <span class="muted">(${x.reviews})</span></td><td>★ ${x.average.toFixed(1)}</td></tr>`).join("")}</table>` : `<p class="muted">No reviews this month.</p>`;
+  return head + `
+    <div class="kpis">
+      <div class="kpi"><span>Rental income</span><b>${formatRupiah(d.total_income)}</b></div>
+      <div class="kpi"><span>Completed bookings</span><b>${d.completed_bookings}</b></div>
+      <div class="kpi"><span>Average transaction</span><b>${formatRupiah(d.average_transaction)}</b></div>
+      <div class="kpi"><span>Cancelled or expired</span><b>${d.cancellation_rate}%</b></div>
+    </div>
+    <div class="status-chips" aria-label="Bookings per status">${statusChips}</div>
+    <div class="report-grid">
+      <div class="card"><h3>Daily income</h3><p class="muted">Rental income by pickup date (deposits not included)</p>
+        <div class="chart-box"><canvas id="chart-income" role="img" aria-label="Line chart of daily rental income in ${esc(monthLabel(d.month))}"></canvas></div></div>
+      <div class="card"><h3>Top 5 packs</h3><p class="muted">Number of bookings</p>
+        <div class="chart-box"><canvas id="chart-packs" role="img" aria-label="Bar chart of the 5 most booked packs"></canvas></div></div>
+    </div>
+    <div class="report-grid">
+      <div class="card"><h3>Top add-on items</h3>${rows(d.top_items, "pcs")}</div>
+      <div class="card stack">
+        <div class="row"><h3>Deposits still held</h3><b>${formatRupiah(d.deposits_held)}</b></div>
+        <p class="muted">Paid and picked-up bookings, all months. Refund each after its return.</p>
+        <h3>Rating per pack</h3>${ratings}</div>
+    </div>
+    <div style="text-align:center"><button class="btn" data-action="adm-csv">Download CSV (${totalBookings} bookings)</button></div>
+    <p class="muted" id="chart-note"></p>`;
+}
+
+/* draws the 2 charts after the report HTML is on the page */
+function drawReportCharts() {
+  charts.forEach(c => c.destroy()); charts = [];
+  const lineEl = document.getElementById("chart-income"), barEl = document.getElementById("chart-packs");
+  if (!lineEl || !rep.data) return;
+  if (typeof Chart === "undefined") {                    // CDN blocked or offline: numbers still show
+    document.getElementById("chart-note").textContent = "Charts couldn't load (no internet connection to the chart library). The numbers above are still correct.";
+    return;
+  }
+  const d = rep.data, css = getComputedStyle(document.documentElement);
+  const sunset = css.getPropertyValue("--sunset").trim(), moss = css.getPropertyValue("--moss").trim(), muted = css.getPropertyValue("--muted").trim();
+  const money = v => v >= 1e6 ? "Rp" + (v / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " jt" : v >= 1e3 ? "Rp" + (v / 1e3) + "rb" : "Rp" + v;
+  Chart.defaults.font.family = '"Source Sans 3", Arial, sans-serif';
+  Chart.defaults.color = muted;
+  charts.push(new Chart(lineEl, {
+    type: "line",
+    data: { labels: d.income_per_day.map(x => Number(x.date.slice(8))),
+            datasets: [{ label: "Income", data: d.income_per_day.map(x => x.income), borderColor: sunset, backgroundColor: sunset,
+                         pointRadius: 2, tension: 0.25, borderWidth: 2.5 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false },
+               tooltip: { callbacks: { title: i => `${i[0].label} ${monthLabel(d.month)}`, label: i => formatRupiah(i.raw) } } },
+               scales: { y: { beginAtZero: true, ticks: { callback: money }, grid: { color: "#E7E0D4" } }, x: { grid: { display: false } } } }
+  }));
+  charts.push(new Chart(barEl, {
+    type: "bar",
+    data: { labels: d.top_packs.map(x => x.name.replace(" Pack", "")),
+            datasets: [{ label: "Bookings", data: d.top_packs.map(x => x.count), backgroundColor: moss, borderRadius: 6 }] },
+    options: { maintainAspectRatio: false, indexAxis: "y", plugins: { legend: { display: false } },
+               scales: { x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#E7E0D4" } }, y: { grid: { display: false } } } }
+  }));
+}
+
+/* CSV of this month's bookings (opens in Excel or Google Sheets) */
+function downloadCsv() {
+  const cols = ["booking_id", "created_at", "customer_name", "wa_number", "mountain_id", "pack_id", "extra_items", "start_date", "end_date",
+                "nights", "pickup_time", "hikers", "status", "rental_total", "discount", "deposit", "total_transfer", "damage_cost", "deposit_refund"];
+  const cell = v => {
+    let s = String(v ?? "");
+    if (/^[=+\-@]/.test(s)) s = "'" + s;                 // fix #3: a value starting with = + - @ must not run as a formula
+    return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  // ";" between values: Excel and WPS with Indonesian settings split on ";" (Google Sheets detects it too)
+  const lines = [cols.join(";")].concat(rep.data.bookings.map(b => cols.map(c => cell(b[c])).join(";")));
+  const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `tapak-rimba-bookings-${rep.data.month}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+document.addEventListener("change", e => {               // month picker
+  if (e.target.dataset.rep !== "month" || !e.target.value) return;
+  rep.month = e.target.value; rep.data = null; loadReport();
+});
+
+/* ===================== events ===================== */
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-action]");
+  if (!t) return;
+  const a = t.dataset.action;
+  if (a.startsWith("bk-")) { bookingAction(a, t); return; }          // NEW in 3.2: booking wizard
+  if (a.startsWith("tr-")) { tripsAction(a, t); return; }           // NEW in 3.3: My Trips
+  if (a.startsWith("adm-")) { adminAction(a, t); return; }          // NEW in 4.1: admin panel
+  if (a === "retry") loadData();
+  if (a === "book-now") go("book");
+  if (a === "view") { state.packsView = t.dataset.value; render(); }
+  if (a === "level") { state.levelFilter = t.dataset.value; render(); }
+  if (a === "choose") {                                              // CHANGED in 3.2: start a fresh booking
+    const sel = { mountain_id: t.dataset.mountain, pack_id: t.dataset.pack };
+    saveSelection(sel); resetBooking(sel); go("book");
+  }
+});
+
+// search updates only the mountain list, so the input keeps focus while typing
+document.addEventListener("input", e => {
+  if (e.target.dataset.action !== "search") return;
+  state.search = e.target.value;
+  const box = document.createElement("div");
+  box.innerHTML = renderPackList();
+  document.getElementById("mountain-list").replaceWith(box.querySelector("#mountain-list"));
+});
+
+/* ===================== start ===================== */
+loadSelection();
+render();
+loadData();
+</script>
+</body>
+</html>
